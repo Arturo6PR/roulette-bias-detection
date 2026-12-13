@@ -234,7 +234,7 @@ def make_exploratory_plots(folder):
 
     plot_frequencies(probabilities, titles, [fair] * 3,
                      "Probabilities for a Fair Wheel and Two Biased Wheels",
-                     "I increased the probability of each favored number by 50%. "
+                     "We increased the probability of each favored number by 50%. "
                      "The dashed line shows 1/37.",
                      folder / "example_distributions.png")
 
@@ -246,7 +246,7 @@ def make_exploratory_plots(folder):
     plot_frequencies(observed, titles, probabilities,
                      "Observed Frequencies from 1,000 Spins",
                      "The bars show how often each number came up. "
-                     "The dashed line shows the probability I used.",
+                     "The dashed line shows the probability we used.",
                      folder / "observed_frequencies.png")
 
 
