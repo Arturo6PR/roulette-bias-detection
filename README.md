@@ -1,6 +1,6 @@
 # Roulette Bias Detection
 
-Arturo Rivera | EECE 5644
+Anis, John, Esteban and Arturo | EECE 5644
 
 We generated 140,000 sequences of European roulette spins. Each row represents one sequence. We labeled it 0 if the wheel was fair and 1 if it was biased.
 
