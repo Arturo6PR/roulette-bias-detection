@@ -1,0 +1,129 @@
+# Roulette Bias Detection
+
+Arturo Rivera | EECE 5644
+
+I generated 140,000 sequences of European roulette spins. Each row represents one sequence. I labeled it 0 if the wheel was fair and 1 if it was biased.
+
+I included the [dataset](output/data/roulette_dataset.npz) so we can all use the same sequences and splits. My [report section](Arturo_Report_Section.md) explains how I generated the data and what I observed.
+
+This folder contains my part of the project. It includes the data generation script, the saved data, the shared splits, the metadata, the validation checks and the exploratory figures. The modeling and statistical methods can be added separately by the other group members.
+
+## Files in my part
+
+| File | What it contains |
+| --- | --- |
+| `README.md` | How to use my dataset and saved splits |
+| `Generate_data.py` | Generates and checks the sequences, dataset, splits and figures |
+| `Arturo_Report_Section.md` | My report sections and observations |
+| `output/data/roulette_dataset.npz` | Frequencies, counts, labels, metadata and saved split indices |
+| `output/figures/` | The four figures from my data generation work |
+| `requirements.txt` | The two Python packages used by the script |
+| `.gitignore` | Keeps local Python and editor files out of the repository |
+
+## How I split the data
+
+I used 50, 100, 500, 1,000 and 5,000 spins per sequence in each of the two experiments. The table shows the number of sequences for **one experiment at one length** and the totals across all ten groups.
+
+| Split | Fair | Biased | Total per group | Total across all groups |
+| --- | ---: | ---: | ---: | ---: |
+| Training | 5,000 | 5,000 | 10,000 | 100,000 |
+| Validation | 1,000 | 1,000 | 2,000 | 20,000 |
+| Test | 1,000 | 1,000 | 2,000 | 20,000 |
+| Total | 7,000 | 7,000 | 14,000 | 140,000 |
+
+**Standard experiment.** The condition determined whether I favored one number or five. I randomly selected the numbers for each biased sequence. I increased the probability of each favored number by 10%, 25%, 50% or 100%. A 100% increase doubled the probability from 1/37 to 2/37.
+
+**Same total variation distance.** I wanted to compare wheels where I moved the same amount of probability to the favored numbers. I divided each increase by five when I favored five numbers. For example, a 50% increase for one number gave me the same total variation (TV) distance from a fair wheel as a 10% increase for each of five numbers.
+
+## How to load the data
+
+Run the examples in order from the folder that contains `Generate_data.py`. The first example uses 1,000 spins per sequence in the standard experiment. To use the second experiment, change `experiment` to `"matched_tv"`.
+
+```python
+import numpy as np
+
+data = np.load("output/data/roulette_dataset.npz")
+X = data["X"]
+y = data["y"]
+counts = data["counts"]
+
+# select one experiment and one sequence length
+experiment = "standard"
+N = 1000
+group = (data["experiment"] == experiment) & (data["sequence_length"] == N)
+split = data["split"]
+
+train = np.where(group & (split == "train"))[0]
+validation = np.where(group & (split == "validation"))[0]
+test = np.where(group & (split == "test"))[0]
+
+X_train, y_train = X[train], y[train]
+X_validation, y_validation = X[validation], y[validation]
+X_test, y_test = X[test], y[test]
+```
+
+For this example, `X_train` has 10,000 rows and 37 columns. The validation and test sets each have 2,000 rows and 37 columns. Use the same indices for the raw counts, as in `counts[train]`. Use the validation set to choose model settings and thresholds. Save the test set for the final comparison.
+
+## How to change the training size
+
+I used 100, 500, 1,000, 5,000 and 10,000 training sequences. Here I selected 500 sequences with 1,000 spins each.
+
+```python
+# find the saved training order for the group above
+group_name = f"{experiment}_N{N}"
+row = np.where(data["group_names"] == group_name)[0][0]
+order = data["training_orders"][row]
+
+# use the first 500 rows in that order
+size = 500
+subset = order[:size]
+X_subset = X[subset]
+y_subset = y[subset]
+counts_subset = counts[subset]
+```
+
+The indices in `order` refer to the full dataset. Use them directly on `X`, `y` and `counts`. Change only `size` for this comparison. The first 100 sequences are included in the first 500, and the validation and test rows stay the same.
+
+I split the biased sequences evenly across the eight conditions in each full split. The smaller training samples still have equal numbers of fair and biased sequences. When the biased half does not divide evenly by eight, the condition counts differ by one at most. For example, the first 100 sequences include 50 fair and 50 biased sequences. Two conditions have seven examples each and the other six have six each.
+
+## What I saved
+
+I kept the 37 observed frequencies in `X` and saved the raw counts separately. The other fields identify the rows and describe how I generated them. Keep the label and metadata out of the classifier features.
+
+| Array | What it contains |
+| --- | --- |
+| `X` | Relative frequency of each number from 0 through 36 |
+| `counts` | Number of times each number came up, in the same order as `X` |
+| `y` | 0 for fair and 1 for biased |
+| `sequence_id` | Unique ID for each sequence |
+| `sequence_length` | Number of spins in the sequence |
+| `experiment` | `standard` or `matched_tv` |
+| `split` | `train`, `validation` or `test` |
+| `bias_type` | `fair` or `biased` |
+| `bias_strength` | Relative increase for each favored number, with 0 for a fair wheel |
+| `favored_count` | 0, 1 or 5 favored numbers |
+| `favored_numbers` | The selected numbers. Unused spots are set to negative one |
+| `tv_distance` | True TV distance between the simulated wheel and a fair wheel |
+| `condition_id` | 0 for fair or 1 through 8 within each experiment |
+| `train_indices`, `validation_indices`, `test_indices` | Rows for each split across all ten groups |
+| `group_names` | Experiment and length for each row of `training_orders` |
+| `training_sizes` | The five training sizes |
+| `training_orders` | One row of 10,000 training indices for each group |
+
+## Figures
+
+* [Probabilities for the fair wheel and the two biased wheels](output/figures/example_distributions.png)
+* [Observed frequencies and true probabilities for 1,000 spins](output/figures/observed_frequencies.png)
+* [The first fair training sequence at each length in the standard experiment](output/figures/fair_sequence_lengths.png)
+* [Total variation distances for all four pairs of wheels](output/figures/matched_tv_conditions.png)
+
+## How to generate the data again
+
+I ran the project with Python 3.12. The examples above only need NumPy. To recreate the dataset and figures, run the following commands from the project folder.
+
+```bash
+python -m pip install -r requirements.txt
+python Generate_data.py
+```
+
+I set the seed to 42 once at the start. The script replaces the dataset in `output/data/` and the four plots in `output/figures/`. It checks the probabilities, counts, frequencies, labels, IDs, splits and training subsets. It also prints the average number of outcomes that did not appear at each length in the fair training data from the standard experiment.
