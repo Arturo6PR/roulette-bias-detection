@@ -6,7 +6,7 @@ We generated 140,000 sequences of European roulette spins. Each row represents o
 
 We included the [dataset](output/data/roulette_dataset.npz) so we can all use the same sequences and splits. Our shared [report](Report.md) explains how we generated the data and what we observed. It also has the remaining section headings ready for the rest of the team.
 
-This version contains the data generation script, the saved data, the shared splits, the metadata, the validation checks and the exploratory figures. The modeling, evaluation and final results can be added separately as the team completes them.
+This branch also contains the Pearson chi-square and Dirichlet Bayes-factor baselines. Their settings are selected with validation data, and their predictions use the independent test split in the same format as the team's common evaluation code.
 
 ## Files currently included
 
@@ -14,10 +14,17 @@ This version contains the data generation script, the saved data, the shared spl
 | --- | --- |
 | `README.md` | How to use our dataset and saved splits |
 | `Generate_data.py` | Generates and checks the sequences, dataset, splits and figures |
-| `Report.md` | Our shared report with the remaining sections ready to complete |
+| `Chi_square.py` | Pearson chi-square test, Monte Carlo calibration and null-distribution figure |
+| `Dirichlet_bayes.py` | Dirichlet posterior, log Bayes factors and validation-only prior sensitivity |
+| `Evaluate_baselines.py` | Validation thresholds, test predictions, metrics and baseline comparison figure |
+| `Report.md` | Shared report, including the statistical and Bayesian methodology and results |
 | `output/data/roulette_dataset.npz` | Frequencies, counts, labels, metadata and saved split indices |
-| `output/figures/` | The four figures from our data generation work |
-| `requirements.txt` | The two Python packages used by the script |
+| `output/data/*.csv` | Statistical calibration thresholds and prior-sensitivity results |
+| `output/figures/` | Data-generation, Monte Carlo and prior-sensitivity figures |
+| `results/predictions/statistical_baselines.csv` | Common-format test predictions for both baselines |
+| `results/statistical_baselines_performance.csv` | Overall and condition-level test metrics |
+| `results/figures/statistical_baselines.png` | Test recall and ROC-AUC by sequence length |
+| `requirements.txt` | Reproducible Python dependencies |
 | `.gitignore` | Keeps local Python and editor files out of the repository |
 
 ## How we split the data
@@ -116,14 +123,38 @@ We kept the 37 observed frequencies in `X` and saved the raw counts separately. 
 * [Observed frequencies and true probabilities for 1,000 spins](output/figures/observed_frequencies.png)
 * [The first fair training sequence at each length in the standard experiment](output/figures/fair_sequence_lengths.png)
 * [Total variation distances for all four pairs of wheels](output/figures/matched_tv_conditions.png)
+* [Analytical and empirical chi-square null distributions](output/figures/chi_square_null_distributions.png)
+* [Dirichlet prior sensitivity](output/figures/dirichlet_prior_sensitivity.png)
+* [Statistical baseline test performance](results/figures/statistical_baselines.png)
 
-## How to generate the data again
+## Statistical and Bayesian baselines
 
-We ran the project with Python 3.12. The examples above only need NumPy. To recreate the dataset and figures, run the following commands from the project folder.
+The chi-square baseline measures global disagreement between the observed counts and the uniform expected counts. `Chi_square.py` verifies the manual statistic against `scipy.stats.chisquare`, compares analytical and empirical 5% thresholds and checks false-positive rates on independent fair-wheel simulations.
+
+The Bayesian baseline compares the fixed uniform model with a symmetric Dirichlet alternative. `Dirichlet_bayes.py` calculates the posterior and log Bayes factors with `scipy.special.gammaln`. It compares five prior values using validation data and selects `alpha = 10` within that prespecified grid.
+
+`Evaluate_baselines.py` pools the fair validation sequences at each length to set a common 5% false-positive threshold. It then scores the test split once, calculates accuracy, precision, recall, F1, false-positive rate and ROC-AUC, and writes 40,000 prediction rows in the team's common format. Both baselines use `train_size = 0` because they do not estimate parameters from labeled training sequences.
+
+Run the baseline workflow from the repository root in this order:
+
+```bash
+python Chi_square.py
+python Dirichlet_bayes.py
+python Evaluate_baselines.py
+```
+
+The first two commands create calibration tables and figures under `output/`. The final command creates common-format predictions, condition-level performance results and the test comparison figure under `results/`. Thresholds and the Dirichlet prior are selected with validation data before the test data are scored.
+
+## How to reproduce the project outputs
+
+We generated the original dataset with Python 3.12. Install the pinned dependencies and run the scripts from the project folder:
 
 ```bash
 python -m pip install -r requirements.txt
 python Generate_data.py
+python Chi_square.py
+python Dirichlet_bayes.py
+python Evaluate_baselines.py
 ```
 
-We set the seed to 42 once at the start. The script replaces the dataset in `output/data/` and the four plots in `output/figures/`. It checks the probabilities, counts, frequencies, labels, IDs, splits and training subsets. It also prints the average number of outcomes that did not appear at each length in the fair training data from the standard experiment.
+`Generate_data.py` replaces the shared dataset and its four exploratory figures. We set seed 42 once during data generation, and the script checks the probabilities, counts, frequencies, labels, IDs, splits and training subsets. The baseline scripts then reproduce the calibration tables, statistical figures, test predictions and performance results from that saved dataset.
