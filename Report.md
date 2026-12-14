@@ -78,11 +78,11 @@ The usual chi-square approximation can be inaccurate when expected counts are sm
 
 $$
 p_{\mathrm{MC}}=
-\frac{1+\#\{\chi^2_{\mathrm{null}}\geq\chi^2_{\mathrm{observed}}\}}
+\frac{1+\sum_{b=1}^{B} I(\chi_b^2\geq\chi_{\mathrm{observed}}^2)}
 {B+1},
 $$
 
-where $B$ is the number of null simulations. The plus-one correction prevents a simulated p-value of zero. For the final classifier, we used the 95th percentile of the fair validation scores separately at each sequence length. This placed the two statistical baselines at a common target false-positive rate of 5%.
+where $B$ is the number of null simulations and $I(\cdot)$ equals one when its condition is true and zero otherwise. The plus-one correction prevents a simulated p-value of zero. For the final classifier, we used the 95th percentile of the fair validation scores separately at each sequence length. This placed the two statistical baselines at a common target false-positive rate of 5%.
 
 ![Empirical and analytical chi-square null distributions](output/figures/chi_square_null_distributions.png)
 
@@ -91,7 +91,7 @@ where $B$ is the number of null simulations. The plus-one correction prevents a 
 A roulette sequence follows a categorical model at the spin level and a multinomial model after the spins are summarized as counts. Under the fair model $H_0$, the probability vector is fixed at $\mathbf p_0=(1/37,\ldots,1/37)$. Under the alternative $H_1$, we assigned the unknown probability vector a symmetric Dirichlet prior,
 
 $$
-\mathbf p\mid H_1\sim\operatorname{Dirichlet}(\alpha,\ldots,\alpha).
+\mathbf p\mid H_1\sim\mathrm{Dirichlet}(\alpha,\ldots,\alpha).
 $$
 
 The prior treats every roulette number symmetrically. The parameter $\alpha$ is the prior contribution per outcome and the total prior concentration is $37\alpha$. Because the Dirichlet distribution is conjugate to the multinomial likelihood, the posterior parameters and posterior mean are
