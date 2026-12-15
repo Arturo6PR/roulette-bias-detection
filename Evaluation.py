@@ -232,7 +232,7 @@ def fig_vs_length(perf, colors):
         ax.set_xlabel("Spins per sequence"); ax.set_title(metric.replace("_", " ").upper())
         ax.grid(alpha=.3)
     axes[0].legend(fontsize=8)
-    fig.suptitle("Performance vs sequence length (main experiment, largest training size)")
+    fig.suptitle("Performance vs sequence length (standard experiment, largest training size)")
     fig.tight_layout(); fig.savefig(FIG_DIR / "perf_vs_length.png", dpi=150); plt.close(fig)
 
 
@@ -267,7 +267,7 @@ def fig_vs_train_size(perf, colors):
         ax.set_xscale("log"); ax.set_title(f"N = {L}"); ax.set_xlabel("Training sequences")
         ax.grid(alpha=.3)
     axes[0].set_ylabel("ROC AUC"); axes[0].legend(fontsize=7)
-    fig.suptitle("ROC AUC vs training size (main experiment)")
+    fig.suptitle("ROC AUC vs training size (standard experiment)")
     fig.tight_layout(); fig.savefig(FIG_DIR / "auc_vs_train_size.png", dpi=150); plt.close(fig)
 
 
