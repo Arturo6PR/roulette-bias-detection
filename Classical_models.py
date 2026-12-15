@@ -98,7 +98,7 @@ def evaluate_model(method, model, X_val, y_val, X_test, y_test,
                    test_metadata, experiment, N, size, parameter,
                    best_value, best_auc, scores,
                    predictions, tuning, selected):
-   
+
     for i in range(len(scores)):
         tuning.append({
             'method': method,
