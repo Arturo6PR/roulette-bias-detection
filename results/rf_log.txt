@@ -1,0 +1,61 @@
+[     2s] rf_raw    standard   N=   50 train=  100  val AUC=0.518  test AUC=0.488  {'n_estimators': 100, 'max_depth': 16, 'max_features': 0.5, 'min_samples_leaf': 1}
+[     5s] rf_sorted standard   N=   50 train=  100  val AUC=0.531  test AUC=0.539  {'n_estimators': 100, 'max_depth': 8, 'max_features': 0.5, 'min_samples_leaf': 5}
+[     7s] rf_raw    standard   N=   50 train=  500  val AUC=0.520  test AUC=0.505  {'n_estimators': 100, 'max_depth': None, 'max_features': 0.5, 'min_samples_leaf': 1}
+[     9s] rf_sorted standard   N=   50 train=  500  val AUC=0.521  test AUC=0.521  {'n_estimators': 300, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    12s] rf_raw    standard   N=   50 train= 1000  val AUC=0.521  test AUC=0.502  {'n_estimators': 300, 'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[    15s] rf_sorted standard   N=   50 train= 1000  val AUC=0.519  test AUC=0.537  {'n_estimators': 300, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    20s] rf_raw    standard   N=   50 train= 5000  val AUC=0.516  test AUC=0.493  {'n_estimators': 100, 'max_depth': None, 'max_features': 0.5, 'min_samples_leaf': 5}
+[    24s] rf_sorted standard   N=   50 train= 5000  val AUC=0.529  test AUC=0.544  {'n_estimators': 100, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    32s] rf_raw    standard   N=   50 train=10000  val AUC=0.535  test AUC=0.483  {'n_estimators': 100, 'max_depth': None, 'max_features': 0.5, 'min_samples_leaf': 1}
+[    37s] rf_sorted standard   N=   50 train=10000  val AUC=0.530  test AUC=0.554  {'n_estimators': 100, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    39s] rf_raw    standard   N=  100 train=  100  val AUC=0.497  test AUC=0.503  {'n_estimators': 100, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[    41s] rf_sorted standard   N=  100 train=  100  val AUC=0.574  test AUC=0.540  {'n_estimators': 300, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    44s] rf_raw    standard   N=  100 train=  500  val AUC=0.526  test AUC=0.499  {'n_estimators': 100, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    46s] rf_sorted standard   N=  100 train=  500  val AUC=0.569  test AUC=0.544  {'n_estimators': 100, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    49s] rf_raw    standard   N=  100 train= 1000  val AUC=0.529  test AUC=0.510  {'n_estimators': 300, 'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[    52s] rf_sorted standard   N=  100 train= 1000  val AUC=0.577  test AUC=0.544  {'n_estimators': 300, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    58s] rf_raw    standard   N=  100 train= 5000  val AUC=0.556  test AUC=0.528  {'n_estimators': 300, 'max_depth': 16, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    62s] rf_sorted standard   N=  100 train= 5000  val AUC=0.580  test AUC=0.560  {'n_estimators': 300, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    73s] rf_raw    standard   N=  100 train=10000  val AUC=0.559  test AUC=0.546  {'n_estimators': 300, 'max_depth': 16, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    77s] rf_sorted standard   N=  100 train=10000  val AUC=0.591  test AUC=0.565  {'n_estimators': 100, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[    80s] rf_raw    standard   N=  500 train=  100  val AUC=0.550  test AUC=0.549  {'n_estimators': 100, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[    82s] rf_sorted standard   N=  500 train=  100  val AUC=0.680  test AUC=0.692  {'n_estimators': 300, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    84s] rf_raw    standard   N=  500 train=  500  val AUC=0.619  test AUC=0.620  {'n_estimators': 300, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    87s] rf_sorted standard   N=  500 train=  500  val AUC=0.710  test AUC=0.719  {'n_estimators': 300, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[    90s] rf_raw    standard   N=  500 train= 1000  val AUC=0.651  test AUC=0.654  {'n_estimators': 300, 'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[    93s] rf_sorted standard   N=  500 train= 1000  val AUC=0.719  test AUC=0.724  {'n_estimators': 300, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[   102s] rf_raw    standard   N=  500 train= 5000  val AUC=0.688  test AUC=0.687  {'n_estimators': 100, 'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[   107s] rf_sorted standard   N=  500 train= 5000  val AUC=0.714  test AUC=0.716  {'n_estimators': 300, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[   125s] rf_raw    standard   N=  500 train=10000  val AUC=0.692  test AUC=0.702  {'n_estimators': 300, 'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[   131s] rf_sorted standard   N=  500 train=10000  val AUC=0.716  test AUC=0.723  {'n_estimators': 300, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[   133s] rf_raw    standard   N= 1000 train=  100  val AUC=0.565  test AUC=0.581  {'n_estimators': 300, 'max_depth': 16, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[   136s] rf_sorted standard   N= 1000 train=  100  val AUC=0.723  test AUC=0.714  {'n_estimators': 100, 'max_depth': 8, 'max_features': 0.5, 'min_samples_leaf': 5}
+[   138s] rf_raw    standard   N= 1000 train=  500  val AUC=0.668  test AUC=0.662  {'n_estimators': 300, 'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[   141s] rf_sorted standard   N= 1000 train=  500  val AUC=0.743  test AUC=0.731  {'n_estimators': 300, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[   144s] rf_raw    standard   N= 1000 train= 1000  val AUC=0.699  test AUC=0.685  {'n_estimators': 300, 'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[   147s] rf_sorted standard   N= 1000 train= 1000  val AUC=0.743  test AUC=0.737  {'n_estimators': 100, 'max_depth': 16, 'max_features': 0.5, 'min_samples_leaf': 5}
+[   158s] rf_raw    standard   N= 1000 train= 5000  val AUC=0.745  test AUC=0.749  {'n_estimators': 300, 'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[   163s] rf_sorted standard   N= 1000 train= 5000  val AUC=0.751  test AUC=0.755  {'n_estimators': 300, 'max_depth': 8, 'max_features': 0.5, 'min_samples_leaf': 5}
+[   184s] rf_raw    standard   N= 1000 train=10000  val AUC=0.746  test AUC=0.753  {'n_estimators': 300, 'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[   191s] rf_sorted standard   N= 1000 train=10000  val AUC=0.754  test AUC=0.759  {'n_estimators': 300, 'max_depth': 8, 'max_features': 0.5, 'min_samples_leaf': 1}
+[   193s] rf_raw    standard   N= 5000 train=  100  val AUC=0.748  test AUC=0.748  {'n_estimators': 300, 'max_depth': 16, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[   195s] rf_sorted standard   N= 5000 train=  100  val AUC=0.862  test AUC=0.863  {'n_estimators': 100, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[   198s] rf_raw    standard   N= 5000 train=  500  val AUC=0.805  test AUC=0.798  {'n_estimators': 300, 'max_depth': 16, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[   200s] rf_sorted standard   N= 5000 train=  500  val AUC=0.870  test AUC=0.867  {'n_estimators': 100, 'max_depth': 16, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[   204s] rf_raw    standard   N= 5000 train= 1000  val AUC=0.826  test AUC=0.824  {'n_estimators': 300, 'max_depth': None, 'max_features': 0.5, 'min_samples_leaf': 1}
+[   207s] rf_sorted standard   N= 5000 train= 1000  val AUC=0.876  test AUC=0.868  {'n_estimators': 100, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[   219s] rf_raw    standard   N= 5000 train= 5000  val AUC=0.876  test AUC=0.870  {'n_estimators': 300, 'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[   225s] rf_sorted standard   N= 5000 train= 5000  val AUC=0.883  test AUC=0.874  {'n_estimators': 100, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[   248s] rf_raw    standard   N= 5000 train=10000  val AUC=0.880  test AUC=0.870  {'n_estimators': 100, 'max_depth': None, 'max_features': 0.5, 'min_samples_leaf': 1}
+[   257s] rf_sorted standard   N= 5000 train=10000  val AUC=0.883  test AUC=0.878  {'n_estimators': 100, 'max_depth': 8, 'max_features': 0.5, 'min_samples_leaf': 1}
+[   265s] rf_raw    matched_tv N=   50 train=10000  val AUC=0.521  test AUC=0.484  {'n_estimators': 300, 'max_depth': None, 'max_features': 0.5, 'min_samples_leaf': 1}
+[   270s] rf_sorted matched_tv N=   50 train=10000  val AUC=0.507  test AUC=0.514  {'n_estimators': 100, 'max_depth': 16, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[   280s] rf_raw    matched_tv N=  100 train=10000  val AUC=0.512  test AUC=0.517  {'n_estimators': 300, 'max_depth': 16, 'max_features': 0.5, 'min_samples_leaf': 1}
+[   284s] rf_sorted matched_tv N=  100 train=10000  val AUC=0.511  test AUC=0.509  {'n_estimators': 300, 'max_depth': 8, 'max_features': 0.5, 'min_samples_leaf': 5}
+[   299s] rf_raw    matched_tv N=  500 train=10000  val AUC=0.556  test AUC=0.552  {'n_estimators': 300, 'max_depth': None, 'max_features': 0.5, 'min_samples_leaf': 5}
+[   305s] rf_sorted matched_tv N=  500 train=10000  val AUC=0.557  test AUC=0.568  {'n_estimators': 100, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[   324s] rf_raw    matched_tv N= 1000 train=10000  val AUC=0.618  test AUC=0.588  {'n_estimators': 100, 'max_depth': None, 'max_features': 0.5, 'min_samples_leaf': 1}
+[   331s] rf_sorted matched_tv N= 1000 train=10000  val AUC=0.617  test AUC=0.624  {'n_estimators': 100, 'max_depth': 8, 'max_features': 'sqrt', 'min_samples_leaf': 1}
+[   357s] rf_raw    matched_tv N= 5000 train=10000  val AUC=0.740  test AUC=0.754  {'n_estimators': 300, 'max_depth': None, 'max_features': 'sqrt', 'min_samples_leaf': 5}
+[   366s] rf_sorted matched_tv N= 5000 train=10000  val AUC=0.757  test AUC=0.769  {'n_estimators': 100, 'max_depth': 8, 'max_features': 0.5, 'min_samples_leaf': 1}
+done
