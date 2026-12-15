@@ -180,8 +180,6 @@ After all settings were frozen, we scored the independent test set once. Both me
 | Matched TV | 1,000 | 16.7% | 0.616 | 15.9% | 0.612 |
 | Matched TV | 5,000 | 43.0% | 0.748 | 42.2% | 0.744 |
 
-![Recall and ROC-AUC for the statistical baselines](results/figures/statistical_baselines.png)
-
 The matched-TV experiment was harder because spreading the same total probability change across five outcomes made each individual deviation smaller. At 5,000 spins, chi-square recall was 43.0% in the matched-TV experiment, compared with 67.9% in the standard experiment. For the weakest matched five-number biases, recall remained 2.4% at 5,000 spins, while both methods detected the strongest standard biases almost perfectly.
 
 Chi-square was slightly stronger than the Dirichlet method at most longer sequence lengths, but the differences were small. Both methods summarize global departure from uniformity, and the selected symmetric Dirichlet model produced a score ordering very similar to the Pearson statistic. The close results provide a useful consistency check: the frequentist and Bayesian formulations reached nearly the same empirical conclusion on these data.

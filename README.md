@@ -16,14 +16,14 @@ This branch also contains the Pearson chi-square and Dirichlet Bayes-factor base
 | `Generate_data.py` | Generates and checks the sequences, dataset, splits and figures |
 | `Chi_square.py` | Pearson chi-square test, Monte Carlo calibration and null-distribution figure |
 | `Dirichlet_bayes.py` | Dirichlet posterior, log Bayes factors and validation-only prior sensitivity |
-| `Evaluate_baselines.py` | Validation thresholds, test predictions, metrics and baseline comparison figure |
+| `Evaluate_baselines.py` | Validation thresholds and common-format test predictions for both baselines |
+| `Evaluation.py` | Shared metrics, tables and figures for every model |
 | `Report.md` | Shared report, including the statistical and Bayesian methodology and results |
 | `output/data/roulette_dataset.npz` | Frequencies, counts, labels, metadata and saved split indices |
 | `output/data/*.csv` | Statistical calibration thresholds and prior-sensitivity results |
 | `output/figures/` | Data-generation, Monte Carlo and prior-sensitivity figures |
 | `results/predictions/statistical_baselines.csv` | Common-format test predictions for both baselines |
-| `results/statistical_baselines_performance.csv` | Overall and condition-level test metrics |
-| `results/figures/statistical_baselines.png` | Test recall and ROC-AUC by sequence length |
+| `results/performance.csv` | Shared overall and condition-level test metrics |
 | `requirements.txt` | Reproducible Python dependencies |
 | `.gitignore` | Keeps local Python and editor files out of the repository |
 
@@ -125,7 +125,6 @@ We kept the 37 observed frequencies in `X` and saved the raw counts separately. 
 * [Total variation distances for all four pairs of wheels](output/figures/matched_tv_conditions.png)
 * [Analytical and empirical chi-square null distributions](output/figures/chi_square_null_distributions.png)
 * [Dirichlet prior sensitivity](output/figures/dirichlet_prior_sensitivity.png)
-* [Statistical baseline test performance](results/figures/statistical_baselines.png)
 
 ## Statistical and Bayesian baselines
 
@@ -133,7 +132,7 @@ The chi-square baseline measures global disagreement between the observed counts
 
 The Bayesian baseline compares the fixed uniform model with a symmetric Dirichlet alternative. `Dirichlet_bayes.py` calculates the posterior and log Bayes factors with `scipy.special.gammaln`. It compares five prior values using validation data and selects `alpha = 10` within that prespecified grid.
 
-`Evaluate_baselines.py` pools the fair validation sequences at each length to set a common 5% false-positive threshold. It then scores the test split once, calculates accuracy, precision, recall, F1, false-positive rate and ROC-AUC, and writes 40,000 prediction rows in the team's common format. Both baselines use `train_size = 0` because they do not estimate parameters from labeled training sequences.
+`Evaluate_baselines.py` pools the fair validation sequences at each length to set a common 5% false-positive threshold, then scores the test split once and writes 40,000 prediction rows in the team's common format. Both baselines use `train_size = 0` because they do not estimate parameters from labeled training sequences. The shared `Evaluation.py` script reads these predictions alongside the learned-model predictions and calculates all metrics, tables and figures.
 
 Run the baseline workflow from the repository root in this order:
 
@@ -141,9 +140,10 @@ Run the baseline workflow from the repository root in this order:
 python Chi_square.py
 python Dirichlet_bayes.py
 python Evaluate_baselines.py
+python Evaluation.py
 ```
 
-The first two commands create calibration tables and figures under `output/`. The final command creates common-format predictions, condition-level performance results and the test comparison figure under `results/`. Thresholds and the Dirichlet prior are selected with validation data before the test data are scored.
+The first two commands create calibration tables and figures under `output/`. `Evaluate_baselines.py` creates the statistical predictions, and `Evaluation.py` combines every model into the shared results. Thresholds and the Dirichlet prior are selected with validation data before the test data are scored.
 
 ## How to reproduce the project outputs
 
@@ -155,6 +155,7 @@ python Generate_data.py
 python Chi_square.py
 python Dirichlet_bayes.py
 python Evaluate_baselines.py
+python Evaluation.py
 ```
 
-`Generate_data.py` replaces the shared dataset and its four exploratory figures. We set seed 42 once during data generation, and the script checks the probabilities, counts, frequencies, labels, IDs, splits and training subsets. The baseline scripts then reproduce the calibration tables, statistical figures, test predictions and performance results from that saved dataset.
+`Generate_data.py` replaces the shared dataset and its four exploratory figures. We set seed 42 once during data generation, and the script checks the probabilities, counts, frequencies, labels, IDs, splits and training subsets. The baseline scripts reproduce the calibration tables, statistical figures and test predictions; the shared evaluator reproduces the performance results.
