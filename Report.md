@@ -215,6 +215,39 @@ All results use the largest training set (10,000 sequences) unless stated otherw
 
 **Limitations.** With 50 to 1,000 spins, the threshold chosen on validation data was unstable. False positive rates for `rf_sorted` ranged from 7% to 78% across lengths and experiments, so recall at short lengths must be read together with the false positive rate. Each bias condition has 125 biased test sequences, so recall for a single condition has a 95% margin of up to about 9 percentage points. Impurity based feature importance can be biased, and permutation importance would be a stronger check.
 
+### Comparison of all methods
+
+We scored all seven methods with the same evaluation code. Before computing any metric, the code checked that every method predicted the same 2,000 test sequences for each length and that the labels matched the dataset. The trained methods use 10,000 training sequences. Chi square and the Dirichlet Bayes factor need no training. The table shows the results at 5,000 spins, where every method flagged between 4.5% and 7.5% of fair wheels in the standard experiment.
+
+| Method | ROC AUC, standard (95% interval) | Recall | False positive rate | ROC AUC, matched TV (95% interval) |
+| --- | --- | ---: | ---: | --- |
+| Chi square | 0.863 (0.847 to 0.879) | 67.9% | 5.5% | 0.748 (0.727 to 0.771) |
+| Dirichlet Bayes factor | 0.861 (0.844 to 0.877) | 67.0% | 5.8% | 0.744 (0.723 to 0.767) |
+| Gaussian Naive Bayes | 0.863 (0.846 to 0.879) | 68.1% | 5.5% | 0.746 (0.725 to 0.769) |
+| Logistic regression, lifted | 0.863 (0.847 to 0.880) | 67.0% | 4.5% | 0.745 (0.723 to 0.768) |
+| Logistic regression, raw | 0.482 (0.457 to 0.509) | 18.8% | 7.5% | 0.506 (0.482 to 0.531) |
+| Random forest, raw | 0.870 (0.853 to 0.886) | 71.3% | 6.1% | 0.754 (0.733 to 0.775) |
+| Random forest, sorted | 0.878 (0.862 to 0.893) | 72.0% | 5.4% | 0.769 (0.749 to 0.790) |
+
+**Overall, the methods tied.** At 5,000 spins, six of the seven methods reached a ROC AUC between 0.86 and 0.88, and their 95% intervals overlap. The sorted forest had the highest value in both experiments, but its lead over chi square (0.015 in the standard experiment and 0.021 in the matched one) is smaller than the uncertainty from our test set. In our simulation the counts hold all the information in a sequence, and chi square, Naive Bayes and lifted logistic regression already use it well. The number of spins mattered far more than the choice of method: at 50 spins every method was close to a coin flip, with ROC AUC between 0.48 and 0.56.
+
+**Raw logistic regression did not work.** Logistic regression on the raw frequencies stayed near a ROC AUC of 0.50 at every length. A linear model gives each number one fixed weight. We chose new favored numbers for every biased sequence, so a high frequency for number 17 is a sign of bias in one sequence and means nothing in the next, and no single set of weights can capture that. Both fixes we tried remove which number is high and keep how far it is from fair: Anis lifted the features to squared deviations from 1/37, and we sorted the frequencies for the forest. Gaussian Naive Bayes used the raw frequencies and still reached 0.863. It fits a separate variance for each feature in each class, and frequencies vary more in biased sequences, so it picks up the extra spread even when the favored number changes.
+
+**The forest won when one number was favored.** At 5,000 spins the false positive rates were close enough (4.5% to 6.1%, without raw logistic regression) to compare recall directly. The forests caught a 25% increase on one number in 46% to 47% of cases, while chi square, the Dirichlet Bayes factor, Naive Bayes and lifted logistic regression caught it in 22% to 25%. A 50% increase on one number was caught every time by the forests and in 82% to 86% of cases by the other four. These methods add up evidence from all 37 numbers, so the 36 normal numbers dilute the one that matters. The forest can split directly on the largest frequency. When five numbers were favored, the other methods were slightly ahead: a 10% increase on five numbers was caught in 18% of cases by the forests and 21% to 22% by the others, and a 25% increase in 96% to 99% against 99% to 100%. A sum over all numbers suits a bias that is spread over many numbers.
+
+| Recall at 5,000 spins | Forests | Chi square, Dirichlet, Naive Bayes, lifted logistic regression |
+| --- | ---: | ---: |
+| One number, 25% increase | 46% to 47% | 22% to 25% |
+| One number, 50% increase | 100% | 82% to 86% |
+| Five numbers, 10% increase | 18% | 21% to 22% |
+| Five numbers, 25% increase | 96% to 99% | 99% to 100% |
+
+**Training size.** At 1,000 spins, Naive Bayes (0.712) and lifted logistic regression (0.709) already reached a ROC AUC near 0.71 with 100 training sequences, the same as the sorted forest (0.714) and far above the raw forest (0.581). Chi square reached 0.739 with no training at all. Naive Bayes and lifted logistic regression leveled off at about 0.738, level with chi square. Only the forests passed it, with 5,000 or more training sequences (0.753 and 0.759 at 10,000). Features that do not depend on which number is favored learn much faster.
+
+**Matched total variation.** Every working method found one favored number more easily than five with the same TV distance. At 5,000 spins and a TV distance of 0.0135, recall for one favored number was 82% to 99% across methods, and recall for five favored numbers was 28% to 42%. In this experiment the trained methods flagged about 10% to 11% of fair wheels, against about 6% for chi square and the Dirichlet Bayes factor, so these recall values show the pattern within each method and should not be used to rank the methods. ROC AUC, which does not depend on the threshold, was 0.744 to 0.769 for all working methods.
+
+**Thresholds and limitations of the comparison.** The statistical baselines set their threshold for a 5% false positive rate on validation data. The trained methods used the threshold with the highest validation accuracy. At 50 to 1,000 spins these thresholds gave very different false positive rates, from 3% to 78%, so we compare methods at short lengths with ROC AUC only. Every result comes from our simulation, which assumes independent spins and fixed probabilities, and each bias condition has 125 biased test sequences, so differences of a few percentage points between methods are within the noise.
+
 ## Conclusion
 
 *Section ready for the final conclusions.*
