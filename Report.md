@@ -133,7 +133,19 @@ The analysis assumes independent spins from a probability distribution that rema
 
 ## Random Forest Methodology
 
-*Section ready for the random forest method.*
+A random forest is a group of decision trees. Each tree is trained on a bootstrap sample of the training sequences, and at each split it only looks at a random subset of the features. The forest averages the class probabilities of its trees. Averaging many deep trees lowers the variance of a single tree while keeping its ability to model nonlinear interactions (Breiman, 2001). We used the averaged probability of the biased class as the continuous score for the ROC analysis.
+
+**Features**
+
+The first version, `rf_raw`, uses the 37 relative frequencies in wheel order. We chose new favored numbers for every biased sequence, so a high frequency for a specific number, such as 17, carries no information from one sequence to the next. The forest has to learn that any number coming up too often is a sign of bias. We also tested a second version, `rf_sorted`, which uses the same 37 frequencies sorted from largest to smallest. Sorting removes which number came up most often and keeps how often it came up, so the features no longer depend on which numbers were favored. Neither version uses the metadata or the true probabilities.
+
+**Tuning and thresholds**
+
+For each experiment, sequence length and training size, we trained 24 settings on the training subset: 100 or 300 trees, a maximum depth of 8, 16 or no limit, a square root or half of the features at each split, and a minimum of 1 or 5 sequences per leaf. We kept the setting with the highest validation ROC AUC and broke ties toward the simpler forest. We then chose the decision threshold that gave the highest accuracy on the same validation set. Because the classes are balanced, this is the same as maximizing balanced accuracy. We scored the test set once, after every choice was fixed, and used seed 42 for every forest. A depth of 8 was chosen most often (31 of 60 runs), and `rf_sorted` chose at least 5 sequences per leaf in 24 of its 30 runs, which suggests the deeper forests were fitting noise.
+
+**Common evaluation**
+
+Every method is scored by the same code. It computes accuracy, precision, recall, F1, false positive rate, the confusion matrix and ROC AUC, with biased as the positive class. Before it computes anything, it checks that each method has one prediction for every test sequence and that the labels match the dataset. For each bias condition, we combined all 1,000 fair test sequences with the 125 biased test sequences from that condition. This makes recall and ROC AUC comparable across conditions, while the false positive rate stays the same as for the full test set. We also report 95% bootstrap intervals for ROC AUC, using 1,000 resamples of the test sequences.
 
 ## Experimental Results
 
@@ -176,7 +188,34 @@ Chi-square was slightly stronger than the Dirichlet method at most longer sequen
 
 The observed test false-positive rates ranged from 3.3% to 6.9% across methods, experiments and lengths. This variation is expected with a finite test sample even though the thresholds targeted 5% on validation data. We did not adjust any settings after observing the test results.
 
-*The team-wide comparison with Naive Bayes, logistic regression and random forest will be added after all prediction files are combined with the common evaluation script.*
+### Random forest
+
+All results use the largest training set (10,000 sequences) unless stated otherwise.
+
+| ROC AUC (95% interval) | 50 spins | 500 spins | 5,000 spins |
+| --- | --- | --- | --- |
+| `rf_raw` | 0.483 (0.458 to 0.508) | 0.702 (0.678 to 0.723) | 0.870 (0.853 to 0.886) |
+| `rf_sorted` | 0.554 (0.529 to 0.578) | 0.723 (0.698 to 0.746) | 0.878 (0.862 to 0.893) |
+
+![Accuracy, ROC AUC and false positive rate against sequence length](results/figures/perf_vs_length.png)
+
+**Sequence length mattered most.** ROC AUC for `rf_sorted` went from 0.55 at 50 spins to 0.72 at 500 and 0.88 at 5,000. At 50 spins, `rf_raw` was no better than guessing. With 50 spins each number is expected to come up only 1.35 times, and on average 9.4 numbers do not come up at all, so a 10% to 50% increase on one number is much smaller than the random variation.
+
+![Detection rate against bias strength for one and five favored numbers](results/figures/recall_vs_strength.png)
+
+**Stronger biases were easier to detect.** At 5,000 spins, where the false positive rate was about 6%, both forests detected a 50% increase on a single number in every test case and a 25% increase on five numbers in 96% to 99% of cases. A 10% increase stayed hard to detect even at 5,000 spins, with detection rates of 10% to 18%.
+
+![ROC AUC against training size](results/figures/auc_vs_train_size.png)
+
+**Sorting the features saved training data.** At 1,000 spins, `rf_raw` improved from a ROC AUC of 0.58 with 100 training sequences to 0.75 with 10,000. `rf_sorted` already reached 0.71 with 100 sequences and 0.76 with 10,000. The feature importance figure shows why: `rf_raw` spreads its importance almost evenly over the 37 numbers, while `rf_sorted` puts more than half on the single largest frequency. With enough data, the raw forest learns a similar rule through many splits, so the gap closes.
+
+![Random forest feature importance for raw and sorted frequencies](results/figures/rf_feature_importance.png)
+
+**Matched total variation.** When both wheels moved the same total amount of probability, one favored number was much easier to detect than five. At 5,000 spins and a TV distance of 0.0135, the forests found the single favored number in 99% of cases but the five favored numbers in only 34% to 42%. Spreading the same increase over five numbers makes each deviation five times smaller, so the sum of squared deviations is five times smaller. TV distance alone does not describe how detectable a bias is.
+
+![Detection rate in the matched TV experiment](results/figures/matched_tv.png)
+
+**Limitations.** With 50 to 1,000 spins, the threshold chosen on validation data was unstable. False positive rates for `rf_sorted` ranged from 7% to 78% across lengths and experiments, so recall at short lengths must be read together with the false positive rate. Each bias condition has 125 biased test sequences, so recall for a single condition has a 95% margin of up to about 9 percentage points. Impurity based feature importance can be biased, and permutation importance would be a stronger check.
 
 ## Conclusion
 
@@ -185,3 +224,7 @@ The observed test false-positive rates ranged from 3.3% to 6.9% across methods, 
 ## Task Allocation
 
 *Section ready for the final task summary.*
+
+## References
+
+L. Breiman, "Random Forests," *Machine Learning*, vol. 45, no. 1, pp. 5 to 32, 2001.
