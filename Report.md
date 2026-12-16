@@ -129,7 +129,87 @@ The analysis assumes independent spins from a probability distribution that rema
 
 ## Naive Bayes and Logistic Regression Methodology
 
-*Section ready for the classical machine learning methods.*
+We implemented Gaussian Naive Bayes and logistic regression to investigate how classical machine learning models could distinguish fair from biased roulette wheels. Both models initially used the 37 observed relative frequencies as input features. Beyond comparing the performance of these two classifiers, we wanted to explore how changing the feature representation could improve their ability to detect bias.
+
+### Gaussian Naive Bayes
+
+Gaussian Naive Bayes is a probabilistic classification model based on Bayes' theorem. The model assumes that the features are conditionally independent given the class. Let $\mathbf{x}$ be the feature vector, $d=37$ its dimension and $c$ the class label. Under this assumption, the class-conditional density is expressed as
+
+$$
+p(\mathbf{x}\mid y=c,\boldsymbol{\theta})=\prod_{j=1}^{d}p(x_j\mid y=c,\boldsymbol{\theta}_{jc})
+$$
+
+For Gaussian Naive Bayes, each feature is assumed to follow a Gaussian distribution within each class. The model estimates a mean and a variance for each of the 37 frequency features, separately for the fair and biased classes. Based on these estimated distributions, we obtained the posterior probability that a given sequence belongs to the biased class.
+
+What makes Gaussian Naive Bayes particularly interesting for our problem is its ability to capture differences in variance. Since the favored numbers are randomly selected for each biased sequence, the average frequency of each outcome across biased sequences is expected to remain close to the uniform probability. However, individual biased sequences tend to exhibit larger deviations from uniformity. By estimating a separate variance for each feature within each class, Gaussian Naive Bayes can account for these differences.
+
+One limitation of this approach is the conditional independence assumption. Since the 37 relative frequencies must sum to one, the features are not independent. Despite this limitation, we wanted to investigate how well Gaussian Naive Bayes could distinguish the two classes.
+
+### Logistic Regression
+
+We then implemented logistic regression using the same 37 relative frequencies. Unlike Gaussian Naive Bayes, logistic regression directly models the probability that a sequence belongs to the biased class.
+
+Before training the model, we standardized each feature using the mean and standard deviation estimated from the training set. The same transformation was applied to the validation and test sets to prevent data leakage.
+
+Linear discriminant functions take the following form:
+
+$$
+g_i(\mathbf{x})=\mathbf{w}_i^\top\mathbf{x}+c_i
+$$
+
+Logistic regression models the probability of the positive class as
+
+$$
+P(y_i=+1)=f(\beta^\top x_i)
+$$
+
+where
+
+$$
+f(s)=\frac{e^s}{1+e^s}=\frac{1}{1+e^{-s}}
+$$
+
+In our implementation, we used labels 0 and 1, with 1 representing a biased wheel. The fitted model includes an intercept, which can be incorporated into the linear score by adding a constant feature.
+
+An important limitation of logistic regression in our problem is its linear decision boundary. Since the favored numbers vary from one biased sequence to another, there is no consistent direction of change across the original features. A high frequency for a particular number may indicate bias in one sequence, while a different number may be favored in another. Consequently, assigning a fixed weight to each frequency makes it difficult for the model to distinguish the two classes.
+
+This motivated us to investigate a different feature representation.
+
+### Feature Lifting
+
+To overcome this limitation, we applied feature lifting. For each observed frequency, we calculated its squared deviation from the theoretical probability of a fair roulette wheel:
+
+$$
+\phi_j(\mathbf{x})=\left(x_j-\frac{1}{37}\right)^2
+$$
+
+By squaring these deviations, we capture their magnitude regardless of whether the observed frequency is above or below the expected probability. The transformed feature vector still consists of 37 features, which we standardized before fitting a second logistic regression model. Although the decision boundary remains linear in the transformed feature space, it becomes nonlinear in the original frequency space.
+
+An interesting connection can be made between this transformation and Pearson's chi-square statistic. By substituting $n_i=Nx_i$ into the chi-square expression, we obtain
+
+$$
+\chi^2=37N\sum_{i=1}^{37}\left(x_i-\frac{1}{37}\right)^2
+$$
+
+For a fixed sequence length, both approaches rely on squared deviations from the uniform probability. However, while the chi-square statistic assigns equal weight to these deviations, lifted logistic regression learns the weights from the training data.
+
+Through this approach, we wanted to investigate whether an appropriate feature representation could make a simple linear classifier competitive with the statistical methods.
+
+### Hyperparameter Tuning and Model Selection
+
+For Gaussian Naive Bayes, we tuned the variance smoothing parameter, which adds a small positive term to the estimated variances to improve numerical stability. We considered ten values ranging from $10^{-9}$ to $1$ in powers of ten.
+
+For both logistic regression models, we tuned the regularization parameter $C$, which represents the inverse of the regularization strength. Smaller values of $C$ impose a stronger penalty on the model coefficients. We considered the following values:
+
+$$
+C\in\{0.001,0.01,0.1,1,10,100,1000\}
+$$
+
+For each experimental configuration, we trained the models using the corresponding training subset and selected the hyperparameter that maximized validation ROC AUC. Once the best model was identified, we selected the classification threshold that maximized validation accuracy.
+
+We repeated this process across five sequence lengths, five training sizes and two experimental settings. This resulted in 50 experimental configurations, 1,200 candidate model fits and 150 selected models.
+
+The threshold-selection procedure was aligned with the random forest methodology following an initial evaluation using default thresholds. The final thresholds were determined exclusively from validation data. We evaluated the selected models on the test sets and exported their predictions to the common evaluation framework.
 
 ## Random Forest Methodology
 
@@ -185,6 +265,86 @@ The matched-TV experiment was harder because spreading the same total probabilit
 Chi-square was slightly stronger than the Dirichlet method at most longer sequence lengths, but the differences were small. Both methods summarize global departure from uniformity, and the selected symmetric Dirichlet model produced a score ordering very similar to the Pearson statistic. The close results provide a useful consistency check: the frequentist and Bayesian formulations reached nearly the same empirical conclusion on these data.
 
 The observed test false-positive rates ranged from 3.3% to 6.9% across methods, experiments and lengths. This variation is expected with a finite test sample even though the thresholds targeted 5% on validation data. We did not adjust any settings after observing the test results.
+
+### Gaussian Naive Bayes and Logistic Regression
+
+**Hyperparameter sensitivity**
+
+We first investigated the impact of hyperparameter selection in the standard experiment using 1,000 spins per sequence and 10,000 training sequences.
+
+For Gaussian Naive Bayes, varying the variance smoothing parameter resulted in relatively small differences in validation ROC AUC. The highest validation AUC was approximately 0.7382, obtained with a variance smoothing value of $10^{-9}$.
+
+![Gaussian Naive Bayes variance smoothing sensitivity](results/figures/classical_gnb_tuning.png)
+
+For logistic regression, we observed an interesting difference between the two feature representations. Across all seven values of $C$, standardized logistic regression achieved a validation ROC AUC of approximately 0.498, whereas lifted logistic regression consistently achieved an AUC of approximately 0.739.
+
+![Validation ROC AUC for standardized and lifted logistic regression across regularization values](results/figures/classical_lr_tuning.png)
+
+Varying the regularization strength had very little impact on the performance of either logistic regression model in this configuration. However, changing the feature representation led to a substantial improvement. This suggests that the main limitation of logistic regression in our problem was not the choice of regularization parameter, but rather the original feature representation.
+
+**Classification performance**
+
+To further investigate the impact of feature lifting, we compared the test ROC curves of the three classifiers using the same experimental configuration.
+
+![Test ROC curves for the three classical classifiers](results/figures/classical_test_roc.png)
+
+Logistic regression trained on standardized frequencies achieved a test ROC AUC of 0.5041, indicating that the model had almost no ability to distinguish fair from biased sequences. This result was consistent with our reasoning regarding the limitations of a linear decision boundary when the favored numbers vary across sequences.
+
+After applying feature lifting, the test ROC AUC increased to 0.7380, closely matching the performance of Gaussian Naive Bayes, which achieved an AUC of 0.7384.
+
+| Model | Accuracy | Precision | Recall | F1 | FPR | ROC AUC |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Gaussian Naive Bayes | 0.687 | 0.766 | 0.539 | 0.633 | 0.165 | 0.7384 |
+| Standardized Logistic Regression | 0.519 | 0.711 | 0.064 | 0.117 | 0.026 | 0.5041 |
+| Lifted Logistic Regression | 0.684 | 0.750 | 0.551 | 0.635 | 0.184 | 0.7380 |
+
+*Test performance in the standard experiment with 1,000 spins and 10,000 training sequences.*
+
+Although standardized logistic regression achieved a precision of 0.711, it correctly identified only 64 of the 1,000 biased test sequences. Its relatively high precision should therefore not be interpreted as strong classification performance. The differences in false positive rates also illustrate the importance of using ROC AUC when comparing the classifiers independently of their selected thresholds.
+
+What we found interesting was that Gaussian Naive Bayes and lifted logistic regression achieved almost identical AUC values despite relying on different classification approaches. Gaussian Naive Bayes captures differences in the estimated class variances, while lifted logistic regression explicitly incorporates squared deviations from uniformity into its input features.
+
+**Impact of sequence length**
+
+One of the main objectives of this project was to investigate how the number of observed spins influences our ability to detect bias. We kept the training size fixed at 10,000 sequences and varied the sequence length from 50 to 5,000 spins.
+
+![Test ROC AUC against sequence length with 10,000 training sequences](results/figures/classical_sequence_length.png)
+
+We observed an improvement in the performance of Gaussian Naive Bayes and lifted logistic regression as the sequence length increased. Gaussian Naive Bayes achieved a test ROC AUC of approximately 0.534 with 50 spins, which increased to 0.863 with 5,000 spins. Lifted logistic regression followed almost the same pattern.
+
+With a small number of spins, large deviations from uniformity can occur purely due to random variation. For a fixed underlying probability $p_i$, the sampling variance of the observed relative frequency is
+
+$$
+\mathrm{Var}(x_i\mid p_i)=\frac{p_i(1-p_i)}{N}
+$$
+
+As the sequence length increases, the observed frequencies provide more reliable estimates of the underlying probabilities, making deviations caused by bias easier to distinguish from random fluctuations.
+
+In contrast, standardized logistic regression remained close to an AUC of 0.50 across all sequence lengths. Increasing the number of observations was therefore not sufficient to overcome the limitations of the original feature representation.
+
+**Impact of training dataset size**
+
+In addition to sequence length, we investigated whether increasing the number of training sequences could improve classification performance. For this experiment, we kept the sequence length fixed at 1,000 spins and varied the training size from 100 to 10,000 sequences.
+
+![Test ROC AUC against training size with 1,000 spins per sequence](results/figures/classical_training_size.png)
+
+Gaussian Naive Bayes and lifted logistic regression already achieved a test ROC AUC of approximately 0.71 with only 100 training sequences. Increasing the training size to 500 sequences improved their performance to approximately 0.73, after which the AUC largely stabilized.
+
+When comparing these results with the impact of sequence length, we found that increasing the number of observed spins per wheel was more beneficial than increasing the number of training examples in the configurations considered.
+
+This distinction is important because increasing the training size helps the model estimate its parameters more accurately, whereas increasing the sequence length provides more information about the underlying probability distribution of each individual wheel. Additional training examples cannot remove the sampling noise present in a short sequence.
+
+**Matched total variation experiment**
+
+We also evaluated the three classifiers in the matched total variation experiment. At 5,000 spins and 10,000 training sequences, Gaussian Naive Bayes and lifted logistic regression achieved AUC values of 0.746 and 0.745, respectively, compared with approximately 0.863 for both models in the standard experiment.
+
+The weaker individual deviations in the five-number bias conditions made classification more challenging. Despite this decrease in performance, both models continued to achieve very similar results, while standardized logistic regression remained close to chance with an AUC of 0.506.
+
+The close performance of Gaussian Naive Bayes, lifted logistic regression and chi-square across both experiments is consistent with their shared ability to capture deviations from uniformity.
+
+**Limitations**
+
+Gaussian Naive Bayes assumes independent Gaussian features, which is an approximation of the discrete and dependent frequencies in our dataset, particularly for short sequences. Lifted logistic regression also retains separate weights for each of the 37 outcomes, even though the favored numbers are randomly selected. Finally, both models were evaluated on simulated sequences under specific bias conditions. Further experiments using real roulette data would be necessary to assess how well these models generalize.
 
 ### Random forest
 
