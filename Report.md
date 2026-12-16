@@ -66,10 +66,10 @@ We used 50, 100, 500, 1,000 and 5,000 spins per sequence. For each length in eac
 Half of each split came from fair wheels. We divided the other half evenly across the eight bias conditions. We saved the sequence ID, length, experiment, split and bias settings separately from the features. This let us group the results without giving the models the favored numbers or the true TV distance.
 
 
-We started with 100 training sequences and increased the sample to 500, 1,000, 5,000 and 10,000. Each larger sample included the previous one. We kept the same number of fair and biased sequences at each size. In the smallest sample, the 50 biased sequences gave us six or seven examples per condition.
+For each experiment and sequence length, we started with 100 training sequences and increased the sample to 500, 1,000, 5,000 and 10,000. Each larger sample included the previous one. We kept the same number of fair and biased sequences at each size. In the smallest sample, the 50 biased sequences gave us six or seven examples per condition.
 
 
-We kept the validation and test sets fixed as the training size increased. We will use the validation set to choose thresholds and model settings and save the test set for the final comparison.
+We kept the validation and test sets fixed as the training size increased. We used the validation set to choose thresholds and model settings and kept the test set for the final comparison.
 
 
 ![Observed frequencies for one fair training sequence at each of the five lengths](output/figures/fair_sequence_lengths.png)
